@@ -168,6 +168,7 @@ python3 -m http.server 8000 --directory dist
 - 公众号：**AI酋长Andy**
 - 个人官网：<https://metaver.vip/>
 - 公司官网：<https://www.a6no1.cn/>
+- 求职咨询与陪跑（可选，不影响免费阅读）：<https://metaver.vip/services>（不承诺录用结果）
 
 需要个人路线、材料、面试或 Offer 诊断时，先完成路线表，准备毕业日期、目标地区、两条真实岗位和目前卡点。咨询不承诺录用、薪资或身份资格，免费内容始终完整开放。
 
