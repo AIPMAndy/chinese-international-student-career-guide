@@ -28,6 +28,10 @@ try {
     assert.equal(await page.locator('h1').count(), 1, 'Exactly one H1');
     if (width === 360) assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
     assert.equal(await page.locator('[data-copy-wechat]').count() > 0, true);
+    for (const href of ['https://metaver.vip/', 'https://www.a6no1.cn/', 'https://metaver.vip/services']) {
+      const links = page.locator('a[href="' + href + '"]:visible');
+      assert.ok(await links.count() > 0, 'Visible contact link required: ' + href);
+    }
     assert.equal(await page.locator('[data-region-reset]').count(), 1);
 
     const cards = page.locator('[data-region]');
