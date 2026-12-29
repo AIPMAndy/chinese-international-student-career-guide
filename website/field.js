@@ -90,7 +90,7 @@
   "JASSO 2027 求职日程与九月毕业入社衔接；履历书和 Entry Sheet 流程": "JASSO calendar, autumn graduates and applications",
   "法务部 D-10 制度改进及实施日；旧政府介绍页与新规的版本冲突": "D-10 changes and conflicting dates in older sources",
   "外地雇员聘用许可和逗留许可基本顺序；非本地学生无薪活动亦须核验许可": "Employment and stay permissions, including unpaid activity",
-  "Graduate Pass 准许领域兼职边界；中国公民当前政策延伸至2026-12-31": "Graduate Pass conditions and policy dates",
+  "Graduate Pass 准许领域兼职边界；中国公民适用期限待复核": "Graduate Pass dates require a fresh check",
   "本地 IHL 毕业生 LTVP 与工作准证区别；EP/COMPASS 及 S Pass 的基本核验框架": "Local graduates, LTVP and work passes",
   "大陆学生在读工作与毕业留台就业的身份边界；与侨外生工作制度的区别": "Student and graduate employment categories",
   "485 Post-Higher Education Work 基本条件核验；VEVO 当前生效签证查询": "Subclass 485 routes",
@@ -252,6 +252,7 @@
     const url=new URL('chinese-international-student-career-guide/', 'https://aipmandy.github.io/');
     for(const [k,v] of Object.entries(shareState)) if(v) url.searchParams.set(k,v);
     url.searchParams.set('lang',t('zh','en'));
+    url.searchParams.set('via','example');
     copy(url.href,t('已复制当前选择的链接','Link to this selection copied'));
   });
   translate();
@@ -283,5 +284,230 @@
   });
   locate();
   $('[data-region-query]').dispatchEvent(new Event('input'));
+
+
+  // The exercise uses only the built-in demo settings. Drafts stay in the dialog.
+  if (!$('#rehearsal')) return;
+  const [englishTitle, englishDesc, topic, siteName] = ["A job search around graduation", "Plan your search by graduation stage and location. Choose the next check and save a short action list. Source documents are in Chinese.", ["梳理目标岗位和申请时间表", "Choosing target roles and building an application timeline"], "chinese-international-student-career-guide"];
+  const entry=$('#rehearsal');
+  const choices=all('[data-answer]');
+  const sheet=$('#coaching');
+  const draft=$('#brief-question');
+  const preview=$('#brief-preview');
+  const goal=$('#brief-goal');
+  const initialMeta=all('meta[name=description],meta[property="og:description"],meta[name="twitter:description"],meta[property="og:title"],meta[name="twitter:title"],meta[property="og:locale"]').map(el=>[el,el.content]);
+  const channel=['exercise','example'].includes(params.get('via'))?'shared':params.has('utm_source')?'campaign':document.referrer?'referral':'direct';
+  // Non-identifying, per-tab counts only. No network calls, raw query strings, answers or text.
+  const brokenLink=channel==='shared' && Object.entries(shareState).some(([k,v])=>
+    (params.get(k)||'')!==String(v??'') || params.getAll(k).length>1);
+  const counted=new Set();
+  function observe(kind,once=false){
+    if(once && counted.has(kind))return;
+    counted.add(kind);
+    const detail={event:kind,site:siteName,source:channel,language:en?'en':'zh'};
+    try {
+      const key=siteName+':practice:'+channel+':'+kind;
+      sessionStorage.setItem(key,String(1+Number(sessionStorage.getItem(key)||0)));
+    }catch{}
+    document.dispatchEvent(new CustomEvent('freekit:activity',{detail}));
+  }
+  const anchor=$('.practice-jump');
+  const caseInput=$('#case-context');
+  const cue=$('#case-cue');
+  const promptZh='选一项查看理由，免费保存复盘。';
+  let exercise, selected=-1;
+  function getExercise(){
+    
+    const stage=$('[data-pick][aria-pressed=true]').textContent.trim();
+    const selected=$('#place').selectedOptions[0];
+    const name=selected.value?selected.textContent.trim():t('未选地区','No destination yet');
+    const partial=selected.value && selected.dataset.ready!=='1';
+    const label=stage+' · '+name;
+    const action={
+      studying:t('找到学校的实习申请窗口，和课程安排一起记下。','Record your school’s internship application window alongside your course dates.'),
+      graduating:t('分别记下课程结束日、学位授予日和岗位截止日。','Record course end, degree award and application deadline separately.'),
+      graduated:t('逐条抄下两个岗位的毕业时间要求与截止日。','Record the graduation window and deadline of two jobs exactly as posted.'),
+      returned:t('找两条目标企业的公开岗位，标出招聘批次和材料要求。','Compare deadlines and required materials for two openings from target employers.')
+    }[shareState.stage];
+    return [label,
+      partial?t('这里的资料还不完整，怎么安排下一步？','Coverage is partial. How do you plan the next step?'):t('要决定这周优先投哪里，先核对什么？','What should you verify before prioritizing applications this week?'),
+      t('记录原始岗位要求、关键日期和信息缺口','List original requirements, dates and gaps'),t('把同学去年的申请日期当作今年的截止日','Reuse a classmate’s deadline from last year'),0,
+      t('把岗位原文、学校和官方来源分列，标注查看日期。未确认的事项单独记录，地区收录状态不能代替个人资格核验。','Keep job descriptions, school guidance and official sources separate. Date each entry and flag unknowns. Guide coverage cannot establish individual eligibility.'),
+      action];
+
+  }
+  function meta(){
+    for(const [el,original] of initialMeta){
+      const name=el.name||el.getAttribute('property')||'';
+      el.content=!en?original:name.includes('description')?englishDesc:name.includes('locale')?'en_US':englishTitle+' · Andy';
+    }
+    $('#case-received').hidden=channel!=='shared'||brokenLink;
+    $('#case-invalid').hidden=!brokenLink;
+  }
+  function renderFeedback(){
+    const right=selected===exercise[4];
+    const good=exercise[2+exercise[4]];
+    $('#case-mark').textContent=right?t('判断正确','Correct'):t('再看一眼依据','Check the evidence');
+    $('#case-why').textContent=(right?'':good+'。 ').replace('。 ',en?'. ':'。 ')+exercise[5];
+    $('#case-next').textContent=exercise[6];
+    $('#case-outcome').hidden=false;
+    $('#case-outcome').dataset.state=right?'pass':'revise';
+    cue.hidden=true;
+    choices.forEach((b,j)=>b.setAttribute('aria-pressed',String(selected===j)));
+  }
+  function renderTask(translateOnly=false){
+    const next=getExercise();
+    if(!translateOnly && exercise && JSON.stringify(next)===JSON.stringify(exercise))return;
+    exercise=next;
+    if(!translateOnly||!exercise)selected=-1;
+    $('#case-outcome').hidden=true;
+    $('#case-choices').hidden=!exercise;
+    $('#case-status').textContent='';
+    cue.hidden=false;
+    cue.textContent=exercise?t(promptZh,'Pick an answer for an explanation and a free debrief.'):t('请先输入 0 至 999999 的金额，最多两位小数。','Enter a subtotal from 0 to 999999 with up to two decimals first.');
+    caseInput.textContent=exercise?exercise[0]:t('金额待修正','Check the subtotal');
+    $('#case-question').textContent=exercise?exercise[1]:t('输入有效金额后继续','Correct the amount to continue');
+    if(!exercise)return;
+    choices.forEach((b,j)=>{
+      b.setAttribute('aria-pressed',String(selected===j));
+      b.querySelector('span').textContent=exercise[2+j];
+    });
+    if(selected>=0)renderFeedback();
+  }
+  function actionURL(){
+    // Never pass along an incoming query, employer name, answer or coaching note.
+    if(location.protocol==='file:')return '';
+    const url=new URL('./',location.href);
+    for(const [key,val] of Object.entries(shareState))if(val)url.searchParams.set(key,val);
+    url.searchParams.set('lang',en?'en':'zh');
+    url.searchParams.set('via','exercise');
+    url.hash='rehearsal';
+    return url.href;
+  }
+  choices.forEach((button,j)=>button.addEventListener('click',()=>{
+    if(!exercise)return;
+    selected=j;
+    renderFeedback();
+    observe('exercise_completed',true);
+    if(channel==='shared' && !brokenLink)observe('shared_activation',true);
+    $('#review-detail').focus({preventScroll:true});
+    if($('#review-detail').getBoundingClientRect().bottom>innerHeight-16)$('#review-detail').scrollIntoView({block:'center'});
+  }));
+  $('#save-review').addEventListener('click',()=>{
+    if(!exercise||selected<0)return;
+    const note=[
+      t('求职练习复盘 · Andy','Career practice notes · Andy'),exercise[0],exercise[1],
+      t('我的选择','My choice')+' — '+exercise[selected+2],
+      t('参考判断','Suggested answer')+' — '+exercise[exercise[4]+2],
+      exercise[5],t('下一步','Next step')+' — '+exercise[6],
+      t('教学练习，请用自己的真实材料替换示例。','Practice example. Use your own evidence in applications.'),
+      actionURL()
+    ].join('\n\n');
+    const blob=URL.createObjectURL(new Blob(['\ufeff',note],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a');
+    a.href=blob;a.download=siteName+'-practice.txt';
+    entry.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(blob),3000);
+    $('#case-status').textContent=t('已请求下载。请查看浏览器的下载记录。','Download requested. Check your browser’s downloads.');
+    observe('notes_requested');
+  });
+  $('#send-review').addEventListener('click',async()=>{
+    if(!exercise||selected<0)return;
+    const url=actionURL();
+    if(!url){
+      $('#case-status').textContent=t('本地文件不能生成分享链接，请打开网站版练习。','Open the web version to share. Local files cannot be shared by link.');
+      return;
+    }
+    try{
+      await navigator.clipboard.writeText(url);
+      $('#case-status').textContent=t('已复制练习链接，对方可独立作答。','Exercise link copied. Anyone with it can try independently.');
+      observe('exercise_link_copied');
+    }catch{
+      const manual=$('#manual'),input=manual.querySelector('input');
+      manual.querySelector('span').textContent=t('请选择下方链接并手动复制。','Select and copy this link manually.');
+      input.value=url;manual.showModal();input.focus();input.select();
+      observe('manual_share_shown');
+    }
+  });
+  function invalidate(){
+    preview.value='';
+    $('#brief-output').hidden=true;
+    $('#brief-error').textContent='';
+    $('#brief-update').textContent='';
+    draft.removeAttribute('aria-invalid');
+  }
+  $('#open-brief').addEventListener('click',()=>{
+    if(!exercise||selected<0)return;
+    sheet.showModal();goal.focus({preventScroll:true});observe('brief_opened');
+  });
+  $('#close-brief').addEventListener('click',()=>sheet.close());
+  sheet.addEventListener('close',()=>{
+    invalidate();
+    $('#brief-form').reset();
+    goal.selectedIndex=0;
+    sheet.scrollTop=0;
+  });
+  window.addEventListener('pagehide',()=>{
+    if(sheet.open)sheet.close();
+    invalidate();
+    $('#brief-form').reset();
+  });
+  draft.addEventListener('input',invalidate);
+  goal.addEventListener('change',invalidate);
+  $('#brief-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const question=draft.value.trim();
+    if(!exercise||question.length<6||question.length>180){
+      draft.setAttribute('aria-invalid','true');
+      $('#brief-error').textContent=t('请用 6 至 180 个字符写下目标岗位和具体问题。','Enter a target role and one question in 6–180 characters.');
+      draft.focus();return;
+    }
+    preview.value=[
+      t('Andy 你好，我想了解求职陪跑。','Hi Andy, I would like to ask about career coaching.'),
+      topic[en?1:0],t('练习背景','Practice context')+' — '+exercise[0],
+      goal.selectedOptions[0].textContent.trim(),question
+    ].join('\n');
+    $('#brief-output').hidden=false;
+    preview.focus();preview.scrollIntoView({block:'center'});
+    observe('brief_prepared',true);
+  });
+  async function handoff(contact){
+    const value=contact?'AIPMAndy':preview.value;
+    if(!value)return;
+    const status=$('#brief-update');
+    try{
+      await navigator.clipboard.writeText(value);
+      status.textContent=contact?t('已复制微信号。','WeChat ID copied.'):t('提纲已复制，请自行发送。','Brief copied. Send it yourself when ready.');
+      observe(contact?'coaching_contact_copied':'brief_copied');
+    }catch{
+      if(contact){
+        const range=document.createRange();
+        range.selectNodeContents($('#brief-contact b'));
+        const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+      }else{preview.focus();preview.select();}
+      status.textContent=t('无法自动复制，请长按或手动复制选中内容。','Automatic copy is unavailable. Copy the selection manually.');
+    }
+    status.scrollIntoView({block:'nearest'});
+  }
+  $('#copy-brief').addEventListener('click',()=>handoff(false));
+  $('#brief-contact').addEventListener('click',()=>handoff(true));
+  $('.brief-reach a').addEventListener('click',()=>observe('coaching_info_requested'));
+  for(const name of ['click','input','change']){
+    $('.front').addEventListener(name,e=>{
+      if(e.target.closest('[data-pick],[data-background],input,select,[data-amount],#reset-rate,#build-plan')){
+        queueMicrotask(()=>renderTask());
+      }
+    });
+  }
+  document.addEventListener('guide-language',()=>{meta();queueMicrotask(()=>renderTask(true));});
+  anchor.addEventListener('click',()=>observe('exercise_opened',true));
+  if (channel==='shared' && location.hash==='#rehearsal'){
+    if(document.activeElement===document.body){
+      entry.focus({preventScroll:true});
+      entry.scrollIntoView({block:'start'});
+    }
+  }
+  meta();renderTask();observe('visit',true);
+  if(brokenLink)observe('invalid_share',true);
 
 })();

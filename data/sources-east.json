@@ -635,9 +635,9 @@
     "url": "https://visa.educationmalaysia.gov.my/graduate-pass/",
     "publisher": "Education Malaysia Global Services（EMGS）",
     "checked_at": "2026-11-13",
-    "supports": "中国公民适用延伸至2026-12-31、品行证明、有效学生准证等条件。",
-    "status": "verified",
-    "notes": "这是政策服务延伸期限，不是个人准证到期日；2027续展未核验。",
+    "supports": "品行证明、有效学生准证与申请材料。中国公民适用期限待复核。",
+    "status": "partial",
+    "notes": "2026-12-29 复核时，EMGS 页面为中国和印度公民列出的服务延伸期限是 2024 年底，与 2026-11-13 旧记录中的 2026 年底不一致。当前期限及申请资格待确认。请向学校和主管机关核对最新政策、个人学生准证有效期和所需材料。",
     "link_check": {
       "checked_at": "2026-11-13",
       "method": "official web open",

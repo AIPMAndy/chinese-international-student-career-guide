@@ -125,6 +125,8 @@ def build(base_url='',repo_url=''):
     # Root llms.txt is the authoritative curated machine-readable index.
     # Always publish it from source, including when dist starts empty.
     shutil.copyfile(ROOT/'llms.txt', OUT/'llms.txt')
+    for asset in ['for-agents.html', 'for-agents.md', 'task.json', 'example-note.css']:
+        shutil.copyfile(ROOT/asset,OUT/asset)
     shutil.copyfile(ROOT/'website/style.css',OUT/'assets/style.css');shutil.copyfile(ROOT/'website/app.js',OUT/'assets/app.js')
     for asset in ('field.css','field.js'):
         shutil.copyfile(ROOT/'website'/asset,OUT/'assets'/asset)
@@ -184,7 +186,7 @@ def build(base_url='',repo_url=''):
         public_url = site_root + ('' if url == 'index.html' else url) if site_root else ''
         page_title = title + ' | AI酋长Andy'
         canonical = '<link rel="canonical" href="' + E(public_url, quote=True) + '">' if public_url else ''
-        guide = f'<link rel="alternate" type="text/plain" href="{E(site_root, quote=True)}llms.txt" title="AI 阅读指南">' if url == 'index.html' else ''
+        guide = f'<link rel="alternate" type="text/plain" href="{E(site_root, quote=True)}llms.txt" title="AI 阅读指南"><link rel="help" href="for-agents.html" title="只读示例与来源"><link rel="stylesheet" href="example-note.css">' if url == 'index.html' else ''
         social = ''
         structured = ''
         if public_url:
@@ -209,7 +211,7 @@ def build(base_url='',repo_url=''):
                 'description': description,
                 'url': public_url,
                 'inLanguage': 'zh-CN',
-                'dateModified': VERSION,
+                'dateModified': '2026-12-29' if url in ('index.html','region-my.html','sources.html','contents.html','coverage.html','downloads.html') else VERSION,
                 'isPartOf': {'@type': 'WebSite', 'name': TITLE, 'url': site_root},
                 'author': {'@type': 'Person', 'name': 'AI酋长Andy', 'url': 'https://metaver.vip/'},
                 'publisher': {'@type': 'Organization', 'name': '星觉科技', 'url': 'https://www.a6no1.cn/'}
@@ -279,8 +281,8 @@ def build(base_url='',repo_url=''):
         body+='<div class="actions"><a class="button dark" href="downloads.html">打开可编辑模板</a><a class="button soft" href="index.html#regions">选择目标地区</a></div>'+consult()+'</div></div>';save('stage-'+id+'.html',name+'起步入口',body)
     downloads_cards='<div class="downloads-grid"><div class="download-card"><span class="format">PDF / 完整读本</span><h3>带着走的求职攻略</h3><p>适合阅读和打印。包含地区导航、行动表、来源与版本日期。</p>'+dl('chinese-international-student-career-guide.pdf','免费下载 PDF')+'</div><div class="download-card"><span class="format">XLSX + CSV + MD</span><h3>可以直接填写的工具</h3><p>路线、日历、资格、材料、联系、申请、面试和Offer，配中英文文字模板。</p><a class="button" href="templates/career-workbook.xlsx" download>下载工作簿 <span aria-hidden="true">↓</span></a></div><div class="download-card"><span class="format">OPEN SOURCE</span><h3>模板包与全部源文件</h3><p>正文与生成源可编辑。免费资源完整开放，无需先加微信。</p><a class="button" href="downloads.html">查看全部文件 <span aria-hidden="true">↗</span></a></div></div>'
     home='''<div class="wrap"><section class="front atlas" id="start"><div class="sky"><div class="sky-intro">
-<div class="code"><span data-en="INTERNATIONAL STUDENT CAREER GUIDE">中国留学生求职指南</span></div>
-<h1><span data-en="Graduating soon?">毕业前后，</span><br><span data-en="Start here.">先做哪件事？</span></h1>
+<div class="code"><a class="practice-jump" href="#rehearsal"><span data-en="Career map · Set your priorities">留学生求职 · 排一次优先级</span> <span aria-hidden="true">↓</span></a></div>
+<h1 id="exercise-start" tabindex="-1"><span data-en="Graduating soon?">毕业前后，</span><br><span data-en="Start here.">先做哪件事？</span></h1>
 <p data-en="Choose your stage and destination to check dates, requirements and your next step.">选现在的阶段，再找目标地区。把时间、资格和下一步放在一起看。</p></div><svg viewBox="0 0 580 346" class="globe" aria-hidden="true">
 <defs><clipPath id="orb"><circle cx="308" cy="347" r="260"/></clipPath><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#fff" opacity=".5"/></pattern></defs>
 <circle cx="453" cy="127" r="93" fill="#ffcb51"/><g clip-path="url(#orb)">
@@ -297,7 +299,78 @@ def build(base_url='',repo_url=''):
 <div class="arrive"><label for="place" class="code">02 · <span data-en="DESTINATION">想去哪里工作</span></label>
 <select id="place"><option value="">选择国家或地区</option>''' + ''.join('<option value="'+E(p["id"],quote=True)+'" data-url="'+E(p["url"],quote=True)+'" data-ready="'+("1" if p["has_article"] else "0")+'">'+E(p["title"])+'</option>' for p in regions) + '''</select>
 <a id="place-go" href="#regions"><span data-en="Browse all regions">比较所有地区</span> ↗</a><p class="fine" id="coverage-flag" aria-live="polite"><span data-en="Check current official sources. Chapters in Chinese.">政策以官方最新信息为准。</span></p></div></div>
-<div class="atlas-tools"><a class="" href="downloads.html"><span data-en="Get the workbook and PDF">下载求职表格与 PDF</span><span aria-hidden="true"> ↗</span></a><button type="button" class="pass" data-pass><svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14l6-6M14 13l3-3a4 4 0 1 0-6-6L8 7M10 11l-3 3a4 4 0 1 0 6 6l3-3"/></svg><span data-en="Share route">分享路线</span></button></div></section>''' + '<section class="section" id="regions"><div class="section-heading"><div><div class="kicker">03 / CHOOSE A REGION</div><h2>每个地区，分别判断</h2></div><p>覆盖北美、欧洲、亚洲、大洋洲的部分国家与地区及回国。非洲、南美洲不在本册范围。</p></div><div class="filters"><label class="search-field"><span class="hidden">搜索国家或地区</span><input type="search" data-region-query placeholder="搜索国家、地区或关键词" aria-label="搜索国家或地区"></label><select data-region-group aria-label="按大区筛选"><option value="">所有大区</option>'+''.join('<option value="'+E(g)+'">'+E(g)+'</option>' for g in ['北美','欧洲','亚洲','大洋洲','回国'])+'</select><select data-region-status aria-label="按核验状态筛选"><option value="">全部核验状态</option><option value="verified">已核验基础路径</option><option value="pending">待补充或部分核验</option></select><button type="button" class="filter-reset" data-region-reset aria-label="清空地区搜索和筛选">清空筛选</button></div><div class="region-count" data-region-count>当前显示 '+str(len(regions))+' 个国家或地区。</div>'+region_markup()+'<p class="empty-filter" data-region-empty hidden>没有符合筛选条件的地区。可以清空关键词，或查看覆盖缺口。</p><div class="coverage-note">“已核验基础路径”仅说明本版核对了所列官方资料。学校流程、雇主要求和个人资格仍需分别确认。<a href="coverage.html">查看具体覆盖缺口 →</a></div></section><section class="section" id="guide"><div class="section-heading"><div><div class="kicker">04 / THE WORKING GUIDE</div><h2>从选择路线，到拿到结果</h2></div><a href="contents.html">打开完整目录 →</a></div><div class="two-column">'+list_chapters(core)+'<aside class="quote-panel"><div class="kicker">HOW TO USE</div><h3>每一步，都要留下<br>可以核对的产出。</h3><p>准备什么、具体怎么做、得到什么、如何验收、卡住怎么办，按同一套结构往前走。</p><ol class="plain-list"><li>选一个阶段入口，完成事实卡。</li><li>选择具体地区，核验身份与窗口。</li><li>下载模板，开始真实投递与复盘。</li></ol><p>本册负责通用路线。申请具体岗位可继续阅读三个独立专题：<a href="https://aipmandy.github.io/chinese-international-student-product-jobs/">产品岗位</a>、<a href="https://aipmandy.github.io/chinese-international-student-ai-jobs/">AI 技术岗位</a>、<a href="https://aipmandy.github.io/chinese-international-student-business-jobs/">商科岗位</a>；各地区资格仍须按官方来源核验。</p></aside></div></section><section class="section" id="downloads"><div class="section-heading"><div><div class="kicker">04 / TAKE IT WITH YOU</div><h2>完整资料，免费带走</h2></div><a href="downloads.html">全部下载与源文件 →</a></div>'+downloads_cards+'</section><section class="section" id="about"><div class="about"><div><div class="kicker">ABOUT THE AUTHOR</div><h2>AI酋长Andy</h2><p>流量 AI 联合创始人、星觉 AI 创始人。提供求职咨询、求职陪跑和 AI 相关服务。上述背景由作者提供。</p><p>星觉科技 · 北京。需要个人路线诊断时，先整理毕业日期、当前条件、目标地区和两条真实岗位。咨询从具体问题开始，不承诺录用、薪资或身份资格。</p></div><div class="contact"><div class="contact-line"><span>微信</span><strong>AIPMAndy</strong><button data-copy-wechat type="button">复制</button></div><div class="contact-line"><span>公众号</span><strong>AI酋长Andy</strong></div><div class="contact-links"><a href="https://metaver.vip/">个人官网 ↗</a><a href="https://www.a6no1.cn/">公司官网 ↗</a></div><p>免费内容完整开放，无需购买服务。公开版本不使用未经核实和授权的学校、客户、Offer、薪资或成功率案例。</p><div class="copy-status" data-copy-status aria-live="polite"></div></div></div></section></div>'
+<div class="atlas-tools"><a class="" href="downloads.html"><span data-en="Get the workbook and PDF">下载求职表格与 PDF</span><span aria-hidden="true"> ↗</span></a><button type="button" class="pass" data-pass><svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14l6-6M14 13l3-3a4 4 0 1 0-6-6L8 7M10 11l-3 3a4 4 0 1 0 6 6l3-3"/></svg><span data-en="Share route">分享路线</span></button></div></section>
+<section id="rehearsal" class="rehearse map" aria-labelledby="case-question" tabindex="-1">
+  <div class="review-grid">
+    <div class="case-heading">
+      <div class="review-label"><i aria-hidden="true"></i><span data-en="NEXT STOP / CHECKLIST">行前清单 / 核验顺序</span></div>
+      <div id="case-context"></div>
+      <p id="case-received" hidden><span data-en="You opened a shared exercise. The setup is the same. The answer is yours.">你打开了别人分享的练习。题目相同，答案由你选择。</span></p>
+      <p id="case-invalid" role="status" hidden><span data-en="Some settings are missing or expired. Check the example above and choose again.">部分设置缺失或已失效。请核对上方示例，再重新选择。</span></p>
+      <h2 id="case-question"><span data-en="A job search around graduation">毕业前后的求职路线</span></h2>
+      <a class="adjust" href="#exercise-start"><span data-en="Edit the example">返回调整示例</span> ↑</a>
+    </div>
+    <div class="case-body">
+      <noscript>练习需要浏览器启用 JavaScript。下方指南仍可阅读。<br>Enable JavaScript for practice or keep reading the guide below.</noscript>
+      <div id="case-choices" hidden role="group" aria-labelledby="case-question">
+        <button type="button" data-answer="0" aria-pressed="false"><b aria-hidden="true">A</b><span></span></button>
+        <button type="button" data-answer="1" aria-pressed="false"><b aria-hidden="true">B</b><span></span></button>
+      </div>
+      <p id="case-cue" hidden><span data-en="Pick an answer for an explanation and a free debrief.">选一项查看理由，免费保存复盘。</span></p>
+      <div id="case-outcome" hidden>
+        <div id="review-detail" tabindex="-1">
+          <strong id="case-mark"></strong>
+          <p id="case-why"></p>
+          <p><b><span data-en="Try this">接下来</span></b> <span id="case-next"></span></p>
+        </div>
+        <div class="result-tools">
+          <button type="button" id="save-review"><span data-en="Download notes">下载复盘 TXT</span></button>
+          <button type="button" id="send-review"><span data-en="Copy exercise link">复制练习链接</span></button>
+        </div>
+        <p id="share-safe"><span data-en="Only the example settings travel with the link. Your answer and notes stay private.">链接仅含示例设置，不含你的答案或咨询内容。</span></p>
+        <p id="case-status" role="status"></p>
+        <div class="coaching-line">
+          <p><span data-en="Want to turn this exercise into an interview story?">想把这次练习讲成自己的面试案例？</span></p>
+          <button type="button" id="open-brief"><span data-en="Prepare a coaching brief">准备求职咨询提纲</span> →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<aside id="worked-example" aria-labelledby="worked-question">
+<div><p class="note-topic"><span data-en="Before graduation · Eligibility checks">毕业前 · 跨地区资格核查</span></p>
+<h2 id="worked-question"><span data-en="Can an older guide confirm eligibility for Malaysia’s Graduate Pass?">快毕业了，能凭旧版攻略确认马来西亚 Graduate Pass 资格吗？</span></h2>
+<p class="note-answer"><span data-en="Eligibility remains unconfirmed. The old guide lists the end of 2026 for Chinese nationals, while the EMGS page reviewed lists the end of 2024. Check current rules, your own pass validity and employer requirements separately.">当前资格待核实。旧版对中国公民记载的期限是 2026 年底，复核时 EMGS 页面所列期限为 2024 年底。两条记录冲突，不能据此判断今天能否申请。请分别确认适用政策、个人准证有效期和雇主要求。</span></p>
+<div class="note-links"><a href="for-agents.html"><span data-en="Review steps and sources">查看步骤与来源</span> ↗</a><a href="task.json"><span data-en="Read-only JSON sample">只读示例 JSON</span></a></div></div>
+</aside>
+<dialog id="coaching" class="map" aria-labelledby="brief-title" aria-describedby="brief-intro">
+  <div class="sheet-body">
+    <div class="sheet-top"><span>ANDY / <span data-en="CAREER COACHING">求职咨询</span></span><button type="button" id="close-brief"><span data-en="Close">关闭</span> ×</button></div>
+    <h2 id="brief-title"><span data-en="What would you like to ask?">先整理你想问的问题</span></h2>
+    <p id="brief-intro"><span data-en="Optional paid coaching covers project storytelling and mock interviews. Confirm scope, fees and timing separately. Practice and downloads stay free.">可付费请导师帮你梳理项目经历或准备模拟面试。服务范围、费用与时间需另行确认。练习和下载一直免费。</span></p>
+    <div class="brief-topic"><span data-en="Choosing target roles and building an application timeline">梳理目标岗位和申请时间表</span></div>
+    <form id="brief-form" novalidate>
+      <label for="brief-goal"><span data-en="What would you like to improve?">你想改进什么？</span></label>
+      <select id="brief-goal"><option value="resume" data-en="A project on my résumé">简历中的项目经历</option><option value="practice" data-en="Mock interview and feedback">模拟面试与反馈</option></select>
+      <label for="brief-question"><span data-en="Target role and one question">目标岗位和一个具体问题</span></label>
+      <p id="brief-hint"><span data-en="Use 6–180 characters. Omit names, phone numbers, IDs and confidential information.">6 至 180 个字符。请勿填姓名、电话、证件号或公司机密。</span></p>
+      <textarea id="brief-question" rows="3" required maxlength="180" aria-describedby="brief-hint brief-error" autocomplete="off"></textarea>
+      <p id="brief-error" role="alert"></p>
+      <button class="brief-go" type="submit"><span data-en="Preview brief">预览提纲</span></button>
+    </form>
+    <div id="brief-output" hidden>
+      <label for="brief-preview"><span data-en="Coaching brief · Not sent">咨询提纲 · 尚未发送</span></label>
+      <textarea id="brief-preview" rows="6" readonly></textarea>
+      <button class="brief-go" type="button" id="copy-brief"><span data-en="Copy brief">复制提纲</span></button>
+    </div>
+    <div class="brief-reach"><button type="button" id="brief-contact"><span data-en="Copy WeChat ID">复制微信号</span> <b>AIPMAndy</b></button>
+      <a href="https://metaver.vip/services" target="_blank" rel="noopener noreferrer"><span data-en="See coaching services">查看服务说明</span> ↗</a>
+    </div>
+    <p id="brief-update" role="status"></p>
+    <p class="private-note"><span data-en="Send the brief to Andy yourself if you want a consultation. This page sends nothing and takes no payment. Closing clears the draft.">如需咨询，请自行将提纲发给 Andy。本站不发送、不收款，关闭窗口即清空草稿。</span></p>
+  </div>
+</dialog>
+''' + '<section class="section" id="regions"><div class="section-heading"><div><div class="kicker">03 / CHOOSE A REGION</div><h2>每个地区，分别判断</h2></div><p>覆盖北美、欧洲、亚洲、大洋洲的部分国家与地区及回国。非洲、南美洲不在本册范围。</p></div><div class="filters"><label class="search-field"><span class="hidden">搜索国家或地区</span><input type="search" data-region-query placeholder="搜索国家、地区或关键词" aria-label="搜索国家或地区"></label><select data-region-group aria-label="按大区筛选"><option value="">所有大区</option>'+''.join('<option value="'+E(g)+'">'+E(g)+'</option>' for g in ['北美','欧洲','亚洲','大洋洲','回国'])+'</select><select data-region-status aria-label="按核验状态筛选"><option value="">全部核验状态</option><option value="verified">已核验基础路径</option><option value="pending">待补充或部分核验</option></select><button type="button" class="filter-reset" data-region-reset aria-label="清空地区搜索和筛选">清空筛选</button></div><div class="region-count" data-region-count>当前显示 '+str(len(regions))+' 个国家或地区。</div>'+region_markup()+'<p class="empty-filter" data-region-empty hidden>没有符合筛选条件的地区。可以清空关键词，或查看覆盖缺口。</p><div class="coverage-note">“已核验基础路径”仅说明本版核对了所列官方资料。学校流程、雇主要求和个人资格仍需分别确认。<a href="coverage.html">查看具体覆盖缺口 →</a></div></section><section class="section" id="guide"><div class="section-heading"><div><div class="kicker">04 / THE WORKING GUIDE</div><h2>从选择路线，到拿到结果</h2></div><a href="contents.html">打开完整目录 →</a></div><div class="two-column">'+list_chapters(core)+'<aside class="quote-panel"><div class="kicker">HOW TO USE</div><h3>每一步，都要留下<br>可以核对的产出。</h3><p>准备什么、具体怎么做、得到什么、如何验收、卡住怎么办，按同一套结构往前走。</p><ol class="plain-list"><li>选一个阶段入口，完成事实卡。</li><li>选择具体地区，核验身份与窗口。</li><li>下载模板，开始真实投递与复盘。</li></ol><p>本册负责通用路线。申请具体岗位可继续阅读三个独立专题：<a href="https://aipmandy.github.io/chinese-international-student-product-jobs/">产品岗位</a>、<a href="https://aipmandy.github.io/chinese-international-student-ai-jobs/">AI 技术岗位</a>、<a href="https://aipmandy.github.io/chinese-international-student-business-jobs/">商科岗位</a>；各地区资格仍须按官方来源核验。</p></aside></div></section><section class="section" id="downloads"><div class="section-heading"><div><div class="kicker">04 / TAKE IT WITH YOU</div><h2>完整资料，免费带走</h2></div><a href="downloads.html">全部下载与源文件 →</a></div>'+downloads_cards+'</section><section class="section" id="about"><div class="about"><div><div class="kicker">ABOUT THE AUTHOR</div><h2>AI酋长Andy</h2><p>流量 AI 联合创始人、星觉 AI 创始人。提供求职咨询、求职陪跑和 AI 相关服务。上述背景由作者提供。</p><p>星觉科技 · 北京。需要个人路线诊断时，先整理毕业日期、当前条件、目标地区和两条真实岗位。咨询从具体问题开始，不承诺录用、薪资或身份资格。</p></div><div class="contact"><div class="contact-line"><span>微信</span><strong>AIPMAndy</strong><button data-copy-wechat type="button">复制</button></div><div class="contact-line"><span>公众号</span><strong>AI酋长Andy</strong></div><div class="contact-links"><a href="https://metaver.vip/">个人官网 ↗</a><a href="https://www.a6no1.cn/">公司官网 ↗</a></div><p>免费内容完整开放，无需购买服务。公开版本不使用未经核实和授权的学校、客户、Offer、薪资或成功率案例。</p><div class="copy-status" data-copy-status aria-live="polite"></div></div></div></section></div>'
     save('index.html',TITLE,home+'''<div class="byline"><div><strong data-en="By Andy">作者 Andy</strong><button data-id type="button"><span data-en="Copy WeChat">复制微信</span> <b>AIPMAndy</b></button></div>
 <div><a href="https://metaver.vip/"><span data-en="Personal site">个人官网</span> ↗</a><a href="https://www.a6no1.cn/"><span data-en="Company site">公司官网</span> ↗</a><a href="https://x.com/AIPMAndy">X @AIPMAndy ↗</a><a href="https://github.com/AIPMAndy/chinese-international-student-career-guide">GitHub ↗</a><a href="llms.txt"><span data-en="AI guide (Chinese)">AI 阅读指南</span> ↗</a></div></div>
 <div id="notice-line" aria-live="polite" role="status"></div>
@@ -319,7 +392,7 @@ def build(base_url='',repo_url=''):
         if not f.is_file():continue
         page=pathmap.get(f.resolve());label=next((t['title'] for t in templatepages if t['file']==f),f.name)
         resources.append('<div class="resource-item"><div><strong>'+E(label)+'</strong><small>'+E(f.name)+'</small></div><div>'+('<a href="'+page+'">在线阅读</a> · ' if page else '')+'<a href="templates/'+E(f.name,quote=True)+'" download>下载</a></div></div>')
-    body='<div class="wrap">'+heading('免费资源与下载','下载后保留私人副本，再填写自己的求职信息。工作簿带公式与下拉，CSV 和 Markdown 便于迁移和编辑。','DOWNLOADS')+'<section class="section">'+downloads_cards+'<div class="actions" style="margin-top:28px">'+dl('editable-templates.zip','下载完整模板包','button dark')+dl('source-code.zip','下载项目源文件','button soft')+'</div></section><section class="section"><div class="section-heading"><h2>单独下载每个工具</h2></div><div class="resource-list">'+''.join(resources)+'</div><p class="source-note">CSV 不保留公式、下拉和格式；请用工作簿计算，或自行建立公式。公开模板为空白，个人证件、合同与他人联系方式不应上传到公共仓库。</p></section></div>';save('downloads.html','免费资源与下载',body)
+    body='<div class="wrap">'+heading('免费资源与下载','下载后保留私人副本，再填写自己的求职信息。工作簿带公式与下拉，CSV 和 Markdown 便于迁移和编辑。历史 PDF 和源码包保留原版。马来西亚 Graduate Pass 的适用期限存在冲突，申请前请复核最新官方说明。','DOWNLOADS')+'<section class="section">'+downloads_cards+'<div class="actions" style="margin-top:28px">'+dl('editable-templates.zip','下载完整模板包','button dark')+dl('source-code.zip','下载项目源文件','button soft')+'</div></section><section class="section"><div class="section-heading"><h2>单独下载每个工具</h2></div><div class="resource-list">'+''.join(resources)+'</div><p class="source-note">CSV 不保留公式、下拉和格式；请用工作簿计算，或自行建立公式。公开模板为空白，个人证件、合同与他人联系方式不应上传到公共仓库。</p></section></div>';save('downloads.html','免费资源与下载',body)
     # Source records are historical evidence; no dates or verification states are altered here.
     partial_count = sum(s.get('status') != 'verified' for s in sources)
     last_checked = max((str(s.get('checked_at')) for s in sources if s.get('checked_at')), default='未记录')
@@ -346,8 +419,8 @@ def build(base_url='',repo_url=''):
     (OUT/'site-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n','utf-8')
     (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n' + ('Sitemap: ' + base_url.rstrip('/') + '/sitemap.xml\n' if base_url else ''),'utf-8')
     if base_url:
-        urls=['index.html','contents.html','downloads.html','sources.html','coverage.html']+[p['url'] for p in pages]+['stage-'+s[0]+'.html' for s in stage_defs]
-        sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(base_url.rstrip('/')+'/' + ('' if u == 'index.html' else u))+'</loc><lastmod>'+VERSION+'</lastmod></url>' for u in urls)+'</urlset>'
+        urls=['index.html','for-agents.html','contents.html','downloads.html','sources.html','coverage.html']+[p['url'] for p in pages]+['stage-'+s[0]+'.html' for s in stage_defs]
+        sitemap='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+E(base_url.rstrip('/')+'/' + ('' if u == 'index.html' else u))+'</loc><lastmod>'+('2026-12-29' if u in ('index.html','contents.html','region-my.html','sources.html','coverage.html','downloads.html','for-agents.html') else VERSION)+'</lastmod></url>' for u in urls)+'</urlset>'
         (OUT/'sitemap.xml').write_text(sitemap,'utf-8')
     print(json.dumps(manifest,ensure_ascii=False))
 

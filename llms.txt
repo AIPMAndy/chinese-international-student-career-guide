@@ -9,6 +9,24 @@
 - 语言：中文（zh-CN）
 - 最近更新：2026-11-25
 
+## 只读示例 · 毕业前 · 跨地区资格核查
+
+- [问题与答案](https://aipmandy.github.io/chinese-international-student-career-guide/for-agents.html#answer) 快毕业了，能凭旧版攻略确认马来西亚 Graduate Pass 资格吗？
+- [演算说明与来源](https://aipmandy.github.io/chinese-international-student-career-guide/for-agents.md)
+- [输入、预期输出与错误样例](https://aipmandy.github.io/chinese-international-student-career-guide/task.json)
+
+当前资格待核实。旧版对中国公民记载的期限是 2026 年底，复核时 EMGS 页面所列期限为 2024 年底。两条记录冲突，不能据此判断今天能否申请。请分别确认适用政策、个人准证有效期和雇主要求。
+
+旧记录日期为 2026-11-13。2026-12-29 复读所引 EMGS 页面，仅确认存在日期冲突。历史 PDF 和源码包保留当时版本。 示例复核日期为 2026-12-29。按静态文件阅读，无需登录或提交数据。原文缺失时请说明缺口，不要补造结论。
+
+## 复核路径
+
+- [毕业前的准备顺序](https://aipmandy.github.io/chinese-international-student-career-guide/stage-graduating.html)
+- [马来西亚地区页与历史说明](https://aipmandy.github.io/chinese-international-student-career-guide/region-my.html)
+- [来源台账 S-MY-01](https://aipmandy.github.io/chinese-international-student-career-guide/sources.html#S-MY-01)
+- [EMGS · Graduate Pass（外部原文）](https://visa.educationmalaysia.gov.my/graduate-pass/)
+- [工作资格核查清单](https://aipmandy.github.io/chinese-international-student-career-guide/guide-03-eligibility.html)
+
 ## 这是什么
 
 面向在读、即将毕业、已经毕业，以及准备回国或已经回国的中国留学生。按具体国家或地区核验工作资格、招聘窗口、学校资源和申请习惯，再把路线选择落实到材料、投递、面试和 Offer 比较。

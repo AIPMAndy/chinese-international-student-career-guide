@@ -1,12 +1,12 @@
 # 马来西亚
 
-> 亚洲｜待补充｜核验日期：2026-11-13。已核验 Graduate Pass 的适用边界和学校资源，正式全职就业路径及地域差异需补充。
+> 亚洲｜待补充｜核验日期：2026-11-13。Graduate Pass 适用期限待复核，保留学校资源，正式全职就业路径及地域差异需补充。
 
 ## Graduate Pass 不是无限制工作许可
 
 马来西亚移民局的官方 FAQ 将 Graduate Pass 说明为毕业生长期社交访问准证，可在准许领域兼职。资格涉及马来西亚高校的学士及以上学习、仍有效的 Student Pass、保险和相应文件；不能把“可继续停留”直接转述为“可以任意全职就业”。[S-MY-02](https://www.imi.gov.my/index.php/en/contact-us/frequently-ask-question/faq-graduate-social-visit-pass/)
 
-EMGS 当前页面明确，对中国和印度公民的服务延伸至 **2026-12-31**，按个案考虑，并要求学校或使馆出具品行证明。这个日期是本次读取的适用政策期限，不是每个人的准证到期日；2027 年是否继续适用，本版未获核验。申请过程中学生准证是否仍有效也必须提前确认。[S-MY-01](https://visa.educationmalaysia.gov.my/graduate-pass/)
+2026-12-29 复核时，EMGS 页面为中国和印度公民列出的服务延伸期限是 2024 年底，与 2026-11-13 旧记录中的 2026 年底不一致。当前期限及申请资格待确认。请向学校和主管机关核对最新政策、个人学生准证有效期和所需材料。[S-MY-01](https://visa.educationmalaysia.gov.my/graduate-pass/)
 
 ## 岗位渠道与申请材料
 

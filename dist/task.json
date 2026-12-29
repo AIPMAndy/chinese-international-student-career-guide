@@ -1,0 +1,58 @@
+{
+  "id": "graduation-check",
+  "language": "zh-CN",
+  "mode": "read-only",
+  "reviewed": "2026-12-29",
+  "audience": "毕业前 · 跨地区资格核查",
+  "question": "快毕业了，能凭旧版攻略确认马来西亚 Graduate Pass 资格吗？",
+  "answer": "当前资格待核实。旧版对中国公民记载的期限是 2026 年底，复核时 EMGS 页面所列期限为 2024 年底。两条记录冲突，不能据此判断今天能否申请。请分别确认适用政策、个人准证有效期和雇主要求。",
+  "scope": "旧记录日期为 2026-11-13。2026-12-29 复读所引 EMGS 页面，仅确认存在日期冲突。历史 PDF 和源码包保留当时版本。",
+  "procedure": "只比较两个来源的日期和信息完整性。这个任务不会判断个人资格，即使两个日期相同也要复核最新规定。无需填写护照、准证号或其他个人信息。",
+  "input": {
+    "stage": "graduating",
+    "archive_end": "2026-12-31",
+    "cited_page_end": "2024-12-31"
+  },
+  "expected_output": {
+    "status": "needs_verification",
+    "reason": "conflicting_dates",
+    "eligible": null
+  },
+  "invalid_example": {
+    "input": {
+      "stage": "graduating",
+      "archive_end": "2026-12-31",
+      "cited_page_end": null
+    },
+    "error": "missing_source",
+    "recovery": "缺少原文日期时暂停判断，向学校国际办公室、EMGS 或移民主管机关核实适用范围。"
+  },
+  "next_step": "打开来源台账核对 S-MY-01，向学校和主管机关确认最新安排，再逐岗核实入职条件。",
+  "sources": [
+    {
+      "title": "毕业前的准备顺序",
+      "href": "stage-graduating.html"
+    },
+    {
+      "title": "马来西亚地区页与历史说明",
+      "href": "region-my.html"
+    },
+    {
+      "title": "来源台账 S-MY-01",
+      "href": "sources.html#S-MY-01"
+    },
+    {
+      "title": "EMGS · Graduate Pass（外部原文）",
+      "href": "https://visa.educationmalaysia.gov.my/graduate-pass/"
+    },
+    {
+      "title": "工作资格核查清单",
+      "href": "guide-03-eligibility.html"
+    }
+  ],
+  "page": "for-agents.html#answer",
+  "source_format": "for-agents.md",
+  "guide": "index.html",
+  "canonical": "https://aipmandy.github.io/chinese-international-student-career-guide/for-agents.html",
+  "notes": "相对链接从本文件所在目录解析。只读取和计算，缺失或冲突时停止推断。示例文件不接受提交。"
+}
