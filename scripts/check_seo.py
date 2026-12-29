@@ -141,10 +141,10 @@ def main():
         for link in links:
             if not link.startswith(BASE):
                 continue
-            rel = link[len(BASE):] or "index.html"
+            rel = link[len(BASE):].split("#")[0].split("?")[0] or "index.html"
             if not (SITE / rel).is_file():
                 errors.append(f"llms.txt: missing local target {rel}")
-            if rel.endswith(".html") and link not in expected_urls:
+            if rel.endswith(".html") and (BASE if rel == "index.html" else BASE + rel) not in expected_urls:
                 errors.append(f"llms.txt: HTML target absent from sitemap {link}")
     except (OSError, UnicodeError) as exc:
         errors.append(f"llms.txt: unavailable or invalid: {exc}")
